@@ -131,6 +131,21 @@ but tags are far easier. Confirm the response has non-empty `fields`.
 4. Archive the old master and every per-counterparty copy made from it, and
    re-clone fresh copies for any deals that are still in progress.
 
+### 2d. Signing a PDF (no tags possible)
+- First check the source. If it's a DOCX, look for unaccepted tracked changes
+  (`<w:ins`, `<w:del`) and comments (`word/comments.xml`). If there are any,
+  stop and ask for a clean copy; never send a redline for signature.
+- Find the blanks with pymupdf: `page.get_text('words')`, matching words that
+  contain `___`, with the nearest word to the left as the label.
+- Upload with `POST /templates/pdf` and `documents[].fields[]`. Area `x,y,w,h` are
+  in **PDF points** (DocuSeal converts them to page fractions) and `page` starts
+  at 1. Put each box's bottom on the underline. Text fields are about 14pt tall,
+  signatures about 24pt. Set the date format with `preferences.format`.
+- Check placement by drawing the stored areas back onto the PDF, then do a test
+  run and screenshot it before sending.
+- Name these templates `<Agreement> – <Counterparty>`, in a folder that fits the
+  deal type (e.g. "Advisory Clients").
+
 ### 3. Send a template for signature
 ```json
 {
