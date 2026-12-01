@@ -1,19 +1,28 @@
 # Apply Rhode Labs Referral Agreement DocuSeal tags to a clean DOCX.
+# Usage: tag_referral_agreement.py <clean.docx> <out.docx> [FEE_PERCENT]
+# With FEE_PERCENT (e.g. 20) the fee is printed into the document text (recommended:
+# it can never show blank). Without it, a Rhode Labs fill-in field is used (legacy).
 import sys, zipfile, re
 src, dst = sys.argv[1], sys.argv[2]
+fee = sys.argv[3] if len(sys.argv) > 3 else None
+if fee is not None: assert re.fullmatch(r'\d{1,3}(\.\d{1,2})?', fee), 'fee must be a number like 20 or 12.5'
 zin = zipfile.ZipFile(src); x = zin.read('word/document.xml').decode()
 n = 0
 # 1. Partner legal name
 k = x.count('______________________________ (“Partner”)'); assert k == 1, k
 x = x.replace('______________________________ (“Partner”)', '{{Partner Legal Name;role=Partner}} (“Partner”)'); n += 1
-# 2. Fee: own tiny raised run, explicit box size, no spacer
-m = re.search(r'(<w:r(?: [^>]*)?>)(<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?<w:t xml:space="preserve">____% of Net Revenue', x)
-assert m, 'fee run not found'
-rpr = m.group(2) or ''
-tiny = '<w:rPr><w:position w:val="12"/><w:sz w:val="1"/><w:szCs w:val="1"/></w:rPr>'
-x = x.replace(m.group(0),
-    '<w:r>' + tiny + '<w:t xml:space="preserve">{{Referral Fee;role=RhodeLabs;width=14;height=12;font_size=10}}</w:t></w:r>'
-    + m.group(1) + rpr + '<w:t xml:space="preserve">% of Net Revenue', 1); n += 1
+# 2. Fee
+if fee is not None:
+    k = x.count('>____% of Net Revenue'); assert k == 1, k
+    x = x.replace('>____% of Net Revenue', '>' + fee + '% of Net Revenue'); n += 1
+else:
+    m = re.search(r'(<w:r(?: [^>]*)?>)(<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?<w:t xml:space="preserve">____% of Net Revenue', x)
+    assert m, 'fee run not found'
+    rpr = m.group(2) or ''
+    tiny = '<w:rPr><w:position w:val="12"/><w:sz w:val="1"/><w:szCs w:val="1"/></w:rPr>'
+    x = x.replace(m.group(0),
+        '<w:r>' + tiny + '<w:t xml:space="preserve">{{Referral Fee;role=RhodeLabs;width=14;height=12;font_size=10}}</w:t></w:r>'
+        + m.group(1) + rpr + '<w:t xml:space="preserve">% of Net Revenue', 1); n += 1
 # 3. Signature blocks: first block Rhode Labs, second Partner
 labels = [('By:', 'Signature', 'signature'), ('Name:', 'Name', None), ('Title:', 'Title', None),
           ('Date:', 'Date', 'date'), ('Email:', 'Email', None)]

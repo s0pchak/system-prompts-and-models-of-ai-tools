@@ -102,21 +102,23 @@ Optional body keys: `folder_name`, `external_id`, `documents[].dynamic`.
 Without tags you can pass `documents[].fields[]` with `areas` (`x,y,w,h,page`),
 but tags are far easier. Confirm the response has non-empty `fields`.
 
-### 2b. House workflow: master template → per-counterparty copy → send
-- **Masters** are named `[Template] <Agreement name>` (e.g. `[Template] Rhode
-  Labs Referral Agreement`). Never send from a master and never edit one for a
-  single deal.
-- For each counterparty, clone the master:
-  `POST /templates/{master_id}/clone` with
-  `{"name": "<Agreement name> – <Counterparty>", "folder_name": "<e.g. Referral Partners>"}`.
-  Signers see this name at the top of the signing page and in emails.
-- Make the deal-specific changes on that copy, normally at send time: the
-  sender-owned pre-fills (fee etc., `readonly`) and the signer names/emails.
-  If a deal needs different contract wording, edit a copy of the master's DOCX
-  and upload it as that counterparty's template instead of cloning.
-- Preview (3b) and send (3) from the copy, never the master.
-- Find a master with `GET /templates?q=[Template]`. Find a partner's copy with
-  `GET /templates?q=<Counterparty>` or `?folder=Referral Partners`.
+### 2b. House workflow: one upload per counterparty, fee printed in the text
+- **Print deal terms into the document; never make them fill-in fields.** A fee
+  field owned by the sender's role shows up as an **empty box** for a
+  counterparty who signs first, unless it was pre-filled at send time (web-app
+  sends often aren't). Printed text can't come out blank.
+- For each counterparty, build their own DOCX from the latest clean master and
+  upload it as their template:
+  `python3 scripts/tag_referral_agreement.py <clean_master.docx> <out.docx> <FEE>`
+  (e.g. `20`), then `POST /templates/docx` named `<Agreement> – <Counterparty>`
+  in the right folder. Check that there's no fee field, the fee line in the
+  template PDF reads `<FEE>% of ...`, and signatures are on one page.
+- Keep the clean, untagged master DOCX the user sent as the source. Any older
+  DocuSeal master that uses a fee field is legacy: don't send from it.
+- Test with **no** pre-fills (`send_email: false`, placeholder emails) and
+  screenshot on a phone (Playwright `devices['iPhone 13']`), then send.
+- To investigate a reported blank, check `GET /submissions/{id}` →
+  `submitters[].values` and `created_by_user`.
 
 ### 2c. Updating a master to a new version of the contract
 1. Cancel (archive) any pending submissions that used the old wording, if the
