@@ -102,23 +102,30 @@ Optional body keys: `folder_name`, `external_id`, `documents[].dynamic`.
 Without tags you can pass `documents[].fields[]` with `areas` (`x,y,w,h,page`),
 but tags are far easier. Confirm the response has non-empty `fields`.
 
-### 2b. House workflow: one upload per counterparty, fee printed in the text
-- **Print deal terms into the document; never make them fill-in fields.** A fee
-  field owned by the sender's role shows up as an **empty box** for a
-  counterparty who signs first, unless it was pre-filled at send time (web-app
-  sends often aren't). Printed text can't come out blank.
-- For each counterparty, build their own DOCX from the latest clean master and
-  upload it as their template:
-  `python3 scripts/tag_referral_agreement.py <clean_master.docx> <out.docx> <FEE>`
-  (e.g. `20`), then `POST /templates/docx` named `<Agreement> – <Counterparty>`
-  in the right folder. Check that there's no fee field, the fee line in the
-  template PDF reads `<FEE>% of ...`, and signatures are on one page.
-- Keep the clean, untagged master DOCX the user sent as the source. Any older
-  DocuSeal master that uses a fee field is legacy: don't send from it.
-- Test with **no** pre-fills (`send_email: false`, placeholder emails) and
-  screenshot on a phone (Playwright `devices['iPhone 13']`), then send.
-- To investigate a reported blank, check `GET /submissions/{id}` →
-  `submitters[].values` and `created_by_user`.
+### 2b. House workflow: dynamic master, fee as a [[variable]] (printed text)
+- **Never put deal terms in fill-in fields.** A fee field owned by the sender's
+  role shows as an **empty box** to a counterparty who signs first unless it was
+  pre-filled at send time, and web-app sends often aren't. Terms must be
+  printed document text.
+- The master is a **dynamic** DOCX template (`documents[].dynamic: true`) where
+  the fee reads `[[referral_fee]]% of ...`. Its `variables_schema` must list
+  `referral_fee`, and it must have **no** fee field.
+- To send to a counterparty: clone the master
+  (`POST /templates/{master}/clone`, name `<Agreement> – <Counterparty>`), then
+  `POST /submissions` with `"variables": {"referral_fee": "20"}` (number only;
+  the `%` is in the text). The fee is printed into the document.
+- **A send without the variable is NOT blocked.** The page then shows the raw
+  `[[referral_fee]]%`. Always pass it, and check the submission's document text
+  (`GET /submissions/{id}/documents`) before telling the user it went out.
+- Teammates sending from the DocuSeal web app: copy the master, edit the
+  document text in the template editor to replace `[[referral_fee]]` with the
+  number, then send.
+- Building a new master version: run
+  `scripts/tag_referral_agreement.py <clean.docx> tmp.docx 999`, replace the
+  printed `999%` with `[[referral_fee]]%`, upload with `dynamic: true`, then
+  verify the variables schema, field count and page count.
+- Test with `send_email: false` and placeholder emails, screenshot on a phone
+  (Playwright `devices['iPhone 13']`), then send.
 
 ### 2c. Updating a master to a new version of the contract
 1. Cancel (archive) any pending submissions that used the old wording, if the
