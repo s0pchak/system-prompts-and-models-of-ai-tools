@@ -120,6 +120,11 @@ but tags are far easier. Confirm the response has non-empty `fields`.
 - Teammates sending from the DocuSeal web app: copy the master, edit the
   document text in the template editor to replace `[[referral_fee]]` with the
   number, then send.
+- New versions may arrive as a Google Docs link: export it as DOCX with the
+  Google Drive connector (`download_file_content`, exportMimeType
+  `application/vnd.openxmlformats-officedocument.wordprocessingml.document`).
+  The tagger works on Google Docs exports. Diff the text against the previous
+  version and report the changes before building.
 - Building a new master version: run
   `scripts/tag_referral_agreement.py <clean.docx> tmp.docx 999`, replace the
   printed `999%` with `[[referral_fee]]%`, upload with `dynamic: true`, then
