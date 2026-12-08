@@ -149,6 +149,28 @@ but tags are far easier. Confirm the response has non-empty `fields`.
 4. Archive the old master and every per-counterparty copy made from it, and
    re-clone fresh copies for any deals that are still in progress.
 
+### 2c-bis. Contracts with an addendum or several signature sections
+- `scripts/tag_two_column_signatures.py <in.docx> <out.docx>` tags a contract
+  whose signature tables are two columns (Rhode Labs left, counterparty right),
+  repeated for the agreement and an addendum, plus a company-name blank
+  (`_{30} ("Company")`) and an addendum name line (`_{60}`). Tags with the
+  **same name and role become one field shown in several places**, so the
+  signer types the name and signs once and it appears in every section
+  (DocuSeal shows "Appears on: Page X, Page Y"). Adapt the label/role order to
+  the document; it asserts if any blank is left.
+- **Long tags in narrow table cells wrap**, which drops spaces from field names
+  and anchors the box at the start of the line, covering the label. Fix: put
+  signature/date tags in their own run, printed tiny and raised
+  (`<w:position w:val="44"/><w:sz w:val="1"/>`), with explicit
+  `width=170;height=26` (signature) or `width=120;height=13` (date). Add
+  `w:spacing w:before="160"` to the By: paragraph so the signature box sits
+  between the header row and the By: line.
+- **Signature block split across pages** (heading and header row on one page,
+  By/Name lines on the next): DocuSeal's renderer ignores keepNext/cantSplit.
+  Add `<w:pageBreakBefore/>` to that "Signatures" heading.
+- Verify by drawing the stored field areas onto the template PDF (pymupdf),
+  checking every box against its label, then screenshot the signer view.
+
 ### 2d. Signing a PDF (no tags possible)
 - First check the source. If it's a DOCX, look for unaccepted tracked changes
   (`<w:ins`, `<w:del`) and comments (`word/comments.xml`). If there are any,
