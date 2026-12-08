@@ -12,15 +12,33 @@
 #                     when a network proxy injects the X-Auth-Token header
 #                     (e.g. a Claude Code cloud environment with a saved secret).
 #   DOCUSEAL_API_URL  (optional) https://api.docuseal.com (default) or https://api.docuseal.eu
+#   DOCUSEAL_BCC_COMPLETED  (optional) address that gets the signed PDF of every real
+#                     send. Added as bcc_completed to POST /submissions* bodies that
+#                     don't set one, unless the body has "send_email": false (test runs).
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-  sed -n '2,15p' "$0" >&2
+  sed -n '2,18p' "$0" >&2
   exit 2
 fi
 
 base="${DOCUSEAL_API_URL:-https://api.docuseal.com}"
 method="$1"; path="$2"; body="${3:-}"
+
+if [[ -n "$body" && "$method" == "POST" && "$path" == /submissions* && -n "${DOCUSEAL_BCC_COMPLETED:-}" ]]; then
+  tmp="$(mktemp)"; trap 'rm -f -- "$tmp"' EXIT
+  if [[ "$body" == "-" ]]; then cat > "$tmp"; else cp -- "$body" "$tmp"; fi
+  python3 -I - "$tmp" "$DOCUSEAL_BCC_COMPLETED" <<'PY'
+import json, sys
+p, bcc = sys.argv[1], sys.argv[2]
+d = json.load(open(p))
+if isinstance(d, dict) and d.get("send_email", True) is not False and not d.get("bcc_completed"):
+    d["bcc_completed"] = bcc
+    print("ds.sh: bcc_completed added", file=sys.stderr)
+json.dump(d, open(p, "w"))
+PY
+  body="$tmp"
+fi
 
 args=(-sS -X "$method" "${base%/}${path}"
       -H "Accept: application/json"

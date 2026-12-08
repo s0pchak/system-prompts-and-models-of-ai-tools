@@ -27,6 +27,10 @@ skill, e.g. `bash .claude/skills/docuseal/scripts/ds.sh GET /templates`
   level and never overridden per submitter), so each signer is emailed when it
   is their turn and all parties get the signed copy on completion. Only turn
   emails off if the user explicitly asks, or for a dry run they approved.
+- **BCC on completion:** if `DOCUSEAL_BCC_COMPLETED` is set (a non-secret
+  environment variable on the cloud environment), `ds.sh` adds it as
+  `bcc_completed` to every real `POST /submissions*` send, so that address gets
+  the signed PDF. If it's missing in a session, ask the user rather than guess.
 - Signing order: default `"order": "preserved"`, with `submitters` listed in
   the order the user wants them to sign (first signer first).
 - Write request bodies to a temp JSON file (or pipe via `-`), never inline huge base64.
