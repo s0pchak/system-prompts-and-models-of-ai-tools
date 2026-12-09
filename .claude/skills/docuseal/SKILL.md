@@ -171,6 +171,25 @@ but tags are far easier. Confirm the response has non-empty `fields`.
 - Verify by drawing the stored field areas onto the template PDF (pymupdf),
   checking every box against its label, then screenshot the signer view.
 
+### 2c-ter. Advisory agreement + exclusions addendum (from the master)
+- Source the **current** master from the shared Drive (newest
+  "[TEMPLATE] ... Data Licensing Advisory Agreement" DOCX; check its modified
+  date) unless the user attaches a file. Its "Excluded Activities" definition
+  points to "an exclusions addendum signed by both parties", so adding the
+  addendum doesn't change the master's wording.
+- If the master has no addendum, transplant one from a previous deal's DOCX:
+  copy the XML from the paragraph holding "ADDENDUM A" up to that document's
+  `<w:sectPr>`, insert it before the master's `<w:sectPr>`, and replace only the
+  counterparty-names run and the scope run ("None." when there are no
+  carve-backs). Check that no previous counterparty's name or terms remain.
+- Then run `scripts/tag_two_column_signatures.py` and
+  `scripts/finish_signature_boxes.py in.docx out.docx [--break-first]`. Upload,
+  and if the first "Signatures" heading lands on a different page from its
+  table, rebuild with `--break-first`.
+- Use what the user gave verbatim for the commercial terms (fee, exclusions).
+  Don't add affiliates or carve-backs on your own; mention open questions
+  instead.
+
 ### 2d. Signing a PDF (no tags possible)
 - First check the source. If it's a DOCX, look for unaccepted tracked changes
   (`<w:ins`, `<w:del`) and comments (`word/comments.xml`). If there are any,
