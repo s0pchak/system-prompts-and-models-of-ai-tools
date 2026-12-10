@@ -190,6 +190,19 @@ but tags are far easier. Confirm the response has non-empty `fields`.
   Don't add affiliates or carve-backs on your own; mention open questions
   instead.
 
+### 2c-quater. Signature blocks with bare labels (no underscore lines)
+- Some versions have just "By:", "Name:" ... with nothing after them.
+  `scripts/tag_label_only_signatures.py in.docx out.docx` adds a 3-space
+  normal-size gap and then a tiny, raised, explicitly sized tag after each label
+  (Rhode Labs block first, then Partner), adds room above By:, and tags the
+  partner-name underscore blank. Check the result the usual way: field overlay
+  on the template PDF, no box overlapping a label or the other column.
+- When a counterparty-specific version already prints the fee, upload it as its
+  own (non-dynamic) template and send without `variables`.
+- Replacing an agreement that's already out: build and test the new one first,
+  re-check the old one is still unsigned, archive it, then send the new one
+  right away. Say in the invite that it replaces the earlier version.
+
 ### 2d. Signing a PDF (no tags possible)
 - First check the source. If it's a DOCX, look for unaccepted tracked changes
   (`<w:ins`, `<w:del`) and comments (`word/comments.xml`). If there are any,
