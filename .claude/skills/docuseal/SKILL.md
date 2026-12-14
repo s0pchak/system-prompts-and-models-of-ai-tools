@@ -218,6 +218,19 @@ but tags are far easier. Confirm the response has non-empty `fields`.
 - Name these templates `<Agreement> – <Counterparty>`, in a folder that fits the
   deal type (e.g. "Advisory Clients").
 
+### 2e. Mutual NDA
+- The team's NDA is a generic 4-page PDF ("Mutual_Nondisclosure_Agreement_Template.pdf",
+  Rhode Labs LLC printed as Party 1). The older per-company copies were made in
+  the web app and have **Party 2's signature box on the "Party 2:" company-name
+  line and a text box on the "Signature:" line**. Don't clone them.
+- Build each NDA with `POST /templates/pdf` from that PDF and explicit fields:
+  locate the underscore blanks with pymupdf, bottom of each box on the underline,
+  signatures 16pt tall (rows are about 17pt apart), text and dates 12pt. One
+  "Company Legal Name" field with two areas (the preamble blank and the
+  "Party 2:" line), notice contact and email for each party, and the effective
+  date as a Rhode Labs date field pre-filled with the send date, `readonly`.
+- Ask who signs for Rhode Labs if the user hasn't said. Counterparty signs first.
+
 ### 3. Send a template for signature
 ```json
 {
