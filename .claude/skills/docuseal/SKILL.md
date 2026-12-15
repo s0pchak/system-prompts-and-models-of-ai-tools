@@ -186,6 +186,21 @@ but tags are far easier. Confirm the response has non-empty `fields`.
   `scripts/finish_signature_boxes.py in.docx out.docx [--break-first]`. Upload,
   and if the first "Signatures" heading lands on a different page from its
   table, rebuild with `--break-first`.
+- **Reduced rate for a named counterparty, not an exclusion.** Addendum
+  Sections 1 and 3 treat listed counterparties as Excluded Activities with no fee
+  payable, so a reduced-rate carve-back must override them explicitly. Wording an
+  independent review approved: "Notwithstanding Sections 1 and 3 of this
+  Addendum, <X> is not an Excluded Activity and Section 3 does not apply to it.
+  Transactions with <X> remain Transactions under the Agreement, and the Advisory
+  Fee for each Covered Transaction with <X> is <N> percent (<N>%) of its
+  Transaction Value, in place of the twenty percent (20%) stated in the
+  Engagement Terms. All other terms of the Agreement apply." Don't write "each
+  Transaction with <X> is a Covered Transaction": that widens coverage beyond
+  the master's 4.1 and 5.2.
+- When the user asks for an agent review, give a read-only reviewer the master
+  text, the draft text, the template PDF, field-overlay images and the template
+  JSON, and ask for PASS or ISSUES. Apply the fixes, re-confirm with the same
+  agent, then send.
 - Use what the user gave verbatim for the commercial terms (fee, exclusions).
   Don't add affiliates or carve-backs on your own; mention open questions
   instead.
