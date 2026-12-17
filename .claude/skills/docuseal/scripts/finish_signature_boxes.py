@@ -9,13 +9,13 @@ zin = zipfile.ZipFile(src); x = zin.read('word/document.xml').decode()
 
 sizes = {'signature': 'width=170;height=26', 'date': 'width=120;height=13'}
 raise_by = {'signature': '44', 'date': '12'}
-pat = re.compile(r'<w:t xml:space="preserve"> \{\{((?:RL|Co) (?:Signature|Date));type=(signature|date);role=(RhodeLabs|Company)\}\}</w:t></w:r>')
+pat = re.compile(r'<w:t(?: xml:space="preserve")?> \{\{((?:RL|Co) (?:Signature|Date));type=(signature|date);role=(RhodeLabs|Company)\}\}</w:t></w:r>')
 def rep(m):
     name, typ, role = m.groups()
     rpr = f'<w:rPr><w:position w:val="{raise_by[typ]}"/><w:sz w:val="1"/><w:szCs w:val="1"/></w:rPr>'
     return '</w:r><w:r>' + rpr + '<w:t xml:space="preserve">{{' + f'{name};type={typ};role={role};{sizes[typ]}' + '}}</w:t></w:r>'
 x, k = pat.subn(rep, x)
-assert k % 4 == 0 and k > 0, k
+assert k % 4 == 0 and k > 0, k  # 2 signature + 2 date tags per section (RL + Co)
 print('resized tags:', k)
 
 # Space before each By: paragraph that holds a signature tag.

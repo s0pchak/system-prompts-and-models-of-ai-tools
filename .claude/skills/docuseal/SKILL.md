@@ -218,6 +218,22 @@ but tags are far easier. Confirm the response has non-empty `fields`.
   re-check the old one is still unsigned, archive it, then send the new one
   right away. Say in the invite that it replaces the earlier version.
 
+### 2c-quinquies. Nonexclusive advisory template
+- Source: "[TEMPLATE] Rhode Labs - Data Licensing Advisory Agreement -
+  Nonexclusive" in the shared Drive. It already has 5.4 Non-circumvention. Its fee
+  is printed as "20% of Transaction Value for each Covered Transaction."; change
+  only that run for a different rate, and check no other "20%" exists.
+- One signature section (no addendum). Run `tag_two_column_signatures.py` with
+  the addendum-name line removed and the role list cut to one RL + Co pair, then
+  `finish_signature_boxes.py` (it now accepts `<w:t>` runs without
+  `xml:space`).
+- **Schedule A (Exclusions and carveouts)** is a 3x3 empty table that the
+  Company must fill before signing, or write "None". Add a Company field in every
+  empty cell (tiny raised tag, `width` about the cell width minus 10pt,
+  `height=16`). Make row 1 col 1 `required=true` and the rest `required=false`
+  (tag attributes are honoured), and give that first field a send-time `title`
+  and `description` telling them to enter "None" if there are no exclusions.
+
 ### 2d. Signing a PDF (no tags possible)
 - First check the source. If it's a DOCX, look for unaccepted tracked changes
   (`<w:ins`, `<w:del`) and comments (`word/comments.xml`). If there are any,
