@@ -171,6 +171,12 @@ but tags are far easier. Confirm the response has non-empty `fields`.
 - Verify by drawing the stored field areas onto the template PDF (pymupdf),
   checking every box against its label, then screenshot the signer view.
 
+### Before every send from a Drive master
+- **Re-download the master for each send.** Never reuse a copy cached earlier in
+  the session. Check its Drive `modifiedTime`. If it changed since the last copy
+  you used, diff the text against what earlier sends used and tell the user what
+  changed, including whether agreements already sent are now out of date.
+
 ### 2c-ter. Advisory agreement + exclusions addendum (from the master)
 - Source the **current** master from the shared Drive (newest
   "[TEMPLATE] ... Data Licensing Advisory Agreement" DOCX; check its modified
